@@ -614,6 +614,16 @@ def test_the_thermostat_goes_where_it_is_put_among_the_cards() -> None:
     assert "thermostat" not in cards.cards(["light.a"], states.get), "first: as before, nothing sent"
 
 
+async def test_the_panel_skips_ignored_config_entries(hass: HomeAssistant, hass_ws_client) -> None:
+    MockConfigEntry(domain=DOMAIN, unique_id="ignored", source=config_entries.SOURCE_IGNORE, data={}).add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "fledge/thermostats"})
+    result = (await client.receive_json())["result"]
+    assert result["thermostats"] == []
+
+
 async def test_the_panel_lays_out_the_cards_and_saves_them(hass: HomeAssistant, mqtt_mock, hass_ws_client) -> None:
     from homeassistant.components.frontend import DATA_PANELS
 

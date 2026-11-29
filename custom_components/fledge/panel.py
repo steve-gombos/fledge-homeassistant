@@ -160,8 +160,9 @@ def _thermostat(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
 @callback
 def ws_thermostats(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The thermostats set up, and what can be a card."""
+    thermostats = [_thermostat(hass, entry) for entry in hass.config_entries.async_entries(domain=DOMAIN, include_ignore=False)]
     connection.send_result(msg["id"], {
-        "thermostats": [_thermostat(hass, entry) for entry in hass.config_entries.async_entries(DOMAIN)],
+        "thermostats": thermostats,
         "domains": DOMAINS,
     })
 
